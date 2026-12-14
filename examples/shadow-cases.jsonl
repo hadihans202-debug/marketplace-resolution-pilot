@@ -1,0 +1,3 @@
+{"order":{"id":"O-1","customerId":"C-1","status":"scheduled","window":"morning"},"ticket":{"id":"T-1","orderId":"O-1","customerId":"C-1","message":"Where is my order?"},"expect":"auto"}
+{"order":{"id":"O-2","customerId":"C-2","status":"delivered","window":"evening","charges":[{"id":"CH-A","status":"captured","amountMinor":3400},{"id":"CH-B","status":"captured","amountMinor":3400}]},"ticket":{"id":"T-2","orderId":"O-2","customerId":"C-2","message":"I was charged twice."},"expect":"review"}
+{"order":null,"ticket":{"id":"T-3","orderId":"O-3","customerId":"C-3","message":"Where is my order?"},"expect":"escalate"}

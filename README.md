@@ -62,3 +62,15 @@ curl -s http://127.0.0.1:3870/api/tickets/external-001/process \
 ```
 
 Live support customers, payment gateways, and production systems are simulated. Authenticated requester and reviewer identity, live provider contracts, privacy controls, and a staged rollout would be needed for a client deployment.
+
+
+## Score a synthetic ticket batch before enabling writes
+
+```sh
+node pilot.mjs shadow --file examples/shadow-cases.jsonl --out shadow.json
+node pilot.mjs shadow --file examples/shadow-cases.jsonl --format csv --out shadow.csv
+```
+
+Copy the sample and put one synthetic `{order, ticket, expect}` record on each line. The order may be `null` to test missing ownership. Ticket IDs must be unique within the batch. Use `expect` for labeled rows (`auto`, `review` or `escalate`) and omit it on unlabeled rows. The manifest reports dispositions, policy rules, proposed actions and label mismatches. Reports omit ticket messages, customer IDs, order IDs, charge IDs and response drafts. Ticket IDs are included for matching results back to your fixtures, so use synthetic identifiers.
+
+The command calls the same deterministic policy used by the console. It performs no writes to the pilot database, makes no network requests and requires no API key. Exit code 1 flags a mismatch on a labeled row, and 2 flags malformed input. The sample checks an eligible status read, a duplicate charge routed to review and a missing order routed to escalation.

@@ -8,11 +8,13 @@ import { openPilot } from './src/pilot.mjs';
 import { demoFixture } from './src/fixtures.mjs';
 import { evaluatePilot, projectImpact } from './src/evaluation.mjs';
 import { handoffHtml } from './src/handoff.mjs';
+import { shadowBatch, shadowCsv } from './src/shadow-batch.mjs';
 import { createModelShadow } from './src/model-shadow.mjs';
 
 const help = `Marketplace Resolution Pilot
 
   node pilot.mjs serve [--port 3870] [--db FILE] [--seed] [--model-shadow]
+  node pilot.mjs shadow --file FILE [--format json|csv] [--out FILE]
   node pilot.mjs evaluate [--out FILE]
   node pilot.mjs impact [--settings FILE] [--out FILE]
   node pilot.mjs brief [--out FILE]
@@ -32,7 +34,7 @@ async function main() {
     options: {
       help: { type: 'boolean' }, seed: { type: 'boolean' }, 'model-shadow': { type: 'boolean' },
       port: { type: 'string' }, db: { type: 'string' },
-      out: { type: 'string' }, settings: { type: 'string' },
+      out: { type: 'string' }, file: { type: 'string' }, format: { type: 'string' }, settings: { type: 'string' },
     },
   });
   const [command, extra] = positionals;
@@ -41,6 +43,15 @@ async function main() {
     return;
   }
   if (extra) throw new Error('Unexpected argument. Use --help.');
+  if (command === 'shadow') {
+    if (!values.file) throw new Error('Pass a JSONL file via --file.');
+    const format = values.format ?? 'json';
+    if (!['json', 'csv'].includes(format)) throw new Error('Choose json or csv.');
+    const result = shadowBatch(await readFile(values.file, 'utf8'));
+    await write(format === 'csv' ? shadowCsv(result) : json(result), values.out);
+    if (result.summary.mismatches) process.exitCode = 1;
+    return;
+  }
   const evaluation = evaluatePilot();
   if (command === 'evaluate') {
     await write(json(evaluation), values.out);
