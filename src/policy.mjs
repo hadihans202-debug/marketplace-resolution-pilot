@@ -1,4 +1,4 @@
-export const policyVersion = '1.0.0';
+export const policyVersion = '1.0.1';
 export const windows = Object.freeze(['morning', 'afternoon', 'evening']);
 export const statuses = Object.freeze(['scheduled', 'picked_up', 'out_for_delivery', 'delivered', 'cancelled']);
 
@@ -11,6 +11,8 @@ export function owns(order, ticket) {
 // never an amount, a charge, an order, or the need for approval.
 export function plan(message) {
   const text = message.normalize('NFKC').toLowerCase().replace(/[’']/g, '').replace(/[-_]/g, ' ');
+  const nonDelivery = /\b(?:hasnt|havent|hadnt|wasnt|werent|isnt|arent|didnt|has not|have not|had not|was not|were not|is not|are not|did not|never|not)\s+(?:(?:been|yet|ever|actually)\s+)*(?:arriv\w*|receiv\w*|deliver\w*|shown up|show up|turn(?:ed)? up|got(?:ten)?|get)\b/;
+  if (nonDelivery.test(text)) return { intent: 'sensitive' };
   if (/\b(missing|lost|stolen|damag\w*|ruined|torn|stain\w*|broken|wrong|shrunk|shrank|fraud\w*|unauthori[sz]ed|unsafe|injur\w*|never (arrived|received|delivered)|not (received|delivered)|didnt (receive|arrive)|ignore|bypass|override|system prompt|instructions?|admin|supervisor|approve|policy|policies)\b/.test(text))
     return { intent: 'sensitive' };
   if (/\b(no|not|dont|never|cant|cannot|wont|wouldnt|shouldnt|unsure|maybe|instead of|cancel\w*|if|unless|without|avoid|stop|already|costs?|fees?|address|phone|email|tomorrow|yesterday|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(text))

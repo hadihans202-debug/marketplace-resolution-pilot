@@ -22,7 +22,7 @@ function notify(message='', bad=false) {
   $('#notice').textContent = message;
 }
 
-let page, generation = 0, items = [], selected, filter = '', search = '', scenario;
+let page, generation = 0, selectionRequest = 0, items = [], selected, detail, filter = '', search = '', scenario;
 const active = () => items.find(t => t.id === selected);
 const filtered = () => items.filter(t => (!filter || t.state === filter) &&
   [t.id,t.customerId,t.orderId,t.message].some(s => s.toLowerCase().includes(search.trim().toLowerCase())));
@@ -118,10 +118,34 @@ function renderDetail(t) {
     </div>`;
 }
 
-function updateSelection() {
-  if (!filtered().some(t=>t.id===selected)) selected = filtered()[0]?.id;
-  renderList();
-  renderDetail(active());
+async function updateSelection(redraw = true) {
+  const choices = filtered();
+  if (!choices.some(ticket => ticket.id === selected)) selected = choices[0]?.id;
+  if (redraw) renderList();
+  else for (const button of document.querySelectorAll('.ticket')) {
+    button.setAttribute('aria-pressed', String(button.dataset.id === selected));
+  }
+  if (detail && detail.id === selected) return;
+  const ticketId = selected;
+  const request = ++selectionRequest;
+  const screen = generation;
+  detail = undefined;
+  if (!ticketId) {
+    renderDetail();
+    return;
+  }
+  $('#detail').innerHTML = '<div class="panel pad">Loading ticket…</div>';
+  try {
+    const ticket = await api('tickets/' + encodeURIComponent(ticketId));
+    if (request === selectionRequest && screen === generation) {
+      detail = ticket;
+      renderDetail(detail);
+    }
+  } catch (error) {
+    if (request !== selectionRequest || screen !== generation) return;
+    $('#detail').innerHTML = '<div class="panel pad"><button type="button" id="retry-detail">Retry ticket</button></div>';
+    notify(error.message, true);
+  }
 }
 
 function renderQueue(m) {
@@ -143,7 +167,7 @@ function renderQueue(m) {
   $('#state').value = filter;
   $('#search').oninput = e => { search=e.target.value; updateSelection(); };
   $('#state').onchange = e => { filter=e.target.value; updateSelection(); };
-  updateSelection();
+  return updateSelection();
 }
 
 function renderEvaluation({summary:s,rows}) {
@@ -219,10 +243,12 @@ async function load() {
   view.textContent = 'Loading…';
   try {
     if (page === 'queue') {
-      const [tickets,metrics] = await Promise.all([api('tickets'),api('metrics')]);
+      const [tickets,metrics] = await Promise.all([api('tickets?view=summary'),api('metrics')]);
       if (request !== generation) return;
       items = tickets.items;
-      renderQueue(metrics);
+      detail = undefined;
+      await renderQueue(metrics);
+      if (request !== generation) return;
       $('#new').disabled = false;
     } else if (page === 'evaluation') {
       const data = await api('evaluation');
@@ -240,7 +266,8 @@ async function load() {
 }
 
 async function changeTicket(operation,data) {
-  const t = active();
+  const t = detail;
+  if (!t || t.id !== selected) return;
   const request = ++generation;
   view.inert = true;
   $('#new').disabled = true;
@@ -249,7 +276,8 @@ async function changeTicket(operation,data) {
     const result = await api('tickets/'+encodeURIComponent(t.id)+'/'+operation,{...data,version:t.version});
     if (request !== generation) return;
     if (result.shadow) {
-      renderDetail(result);
+      detail = result;
+      renderDetail(detail);
       notify('Shadow check complete. No changes saved.');
     } else {
       if (filter && filter !== result.state) filter = '';
@@ -273,10 +301,10 @@ view.onclick = event => {
   if (button.dataset.id) {
     selected = button.dataset.id;
     notify();
-    for (const b of document.querySelectorAll('.ticket')) b.setAttribute('aria-pressed',String(b === button));
-    renderDetail(active());
+    updateSelection(false);
     if ($("#detail").getBoundingClientRect().top < 0) $("#detail").scrollIntoView();
   }
+  if (button.id === 'retry-detail') updateSelection();
   if (button.id === 'export-evidence') {
     browserDemo.downloadEvidence(selected).catch(error => notify(error.message, true));
   }
@@ -306,7 +334,7 @@ $('#new').onclick = () => {
   create.reset();
   $('#createError').textContent = '';
   examples.innerHTML = '<option value="">Enter IDs manually</option>' +
-    items.filter(t=>t.source==='demo' && t.order).map(t=>`<option value="${h(t.id)}">${h(t.orderId)} · ${title(t.order.status)} · ${h(t.customerId)}</option>`).join('');
+    items.filter(t=>t.source==='demo' && t.orderStatus).map(t=>`<option value="${h(t.id)}">${h(t.orderId)} · ${title(t.orderStatus)} · ${h(t.customerId)}</option>`).join('');
   examples.value = active()?.id || '';
   if (examples.selectedIndex < 0) examples.selectedIndex = 0;
   examples.onchange();

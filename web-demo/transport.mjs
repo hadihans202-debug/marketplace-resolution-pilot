@@ -40,8 +40,11 @@ export async function api(path, data) {
   if (path === 'evaluation') return evaluation;
   if (path === 'impact') return projectImpact(evaluation, data);
   const current = await getPilot();
+  if (path === 'tickets?view=summary') return { items: current.summaries() };
   if (path === 'tickets') return data === undefined ? { items: current.list() } : current.intake(data);
   if (path === 'metrics') return current.metrics();
+  const detail = /^tickets\/([A-Za-z0-9_-]{1,100})$/.exec(path);
+  if (detail) return current.detail(detail[1]);
   const match = /^tickets\/([A-Za-z0-9_-]{1,100})\/(process|review)$/.exec(path);
   if (match) return current[match[2]](match[1], data);
   throw new Error('Unknown demo operation.');

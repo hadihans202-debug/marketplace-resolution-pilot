@@ -76,7 +76,7 @@ test('HTTP rejects cross-origin writes and withholds another customer order even
 test('consulting handoff uses verified synthetic results and shows modeled assumptions', async context => {
   const base = await setup(context);
   const report = await (await fetch(base + '/api/handoff')).text();
-  assert.match(report, /53 \/ 53/);
+  assert.match(report, /56 \/ 56/);
   assert.match(report, /Payback/);
   assert.match(report, /Fictional marketplace/);
   const impact = await (await post(base, '/api/impact', { ramp: 0 })).json();
@@ -105,4 +105,19 @@ test('optional model shadow uses redacted inputs and rejects unsupported excerpt
   assert.equal(outcome.modelSuggestion.agrees, true);
   const unverified = await model('Where is my order?', { action: { type: 'status' } });
   assert.equal(unverified.modelStatus, 'unverified');
+});
+
+
+test('summary queue limits order data and reads full evidence only on ticket detail', async context => {
+  const base = await setup(context);
+  const { items } = await (await fetch(base + '/api/tickets?view=summary')).json();
+  const first = items.find(ticket => ticket.id === 'T-101');
+  assert.equal(first.orderStatus, 'delivered');
+  assert.equal(items.find(ticket => ticket.id === 'T-107').orderStatus, null);
+  assert.doesNotMatch(JSON.stringify(items), /CH-101B|picked_up|"audit"|"approval"|"effect"/);
+  const detail = await (await fetch(base + '/api/tickets/' + first.id)).json();
+  assert.equal(detail.audit[0].event, 'received');
+  assert.equal(detail.order.charges[1].id, 'CH-101B');
+  const full = await (await fetch(base + '/api/tickets')).json();
+  assert.deepEqual(full.items[0], detail);
 });

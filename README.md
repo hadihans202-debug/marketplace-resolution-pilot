@@ -8,7 +8,7 @@ An end-to-end support automation pilot for Fieldnote, a fictional laundry pickup
 
 ## Try the hosted demo
 
-[Open the browser demo](https://hadihans202-debug.github.io/marketplace-resolution-pilot/). Start with **Open sample ticket**, choose **Shadow check**, then **Simulate decision**. Approve the proposed refund and inspect the recorded action and audit trail. The hosted version uses the same policy, SQLite transactions, and synthetic fixtures as the local pilot. Its database lives in memory in the current tab. Reset or refresh to start again. The hosted demo runs without a model API.
+[Open the browser demo](https://hadihans202-debug.github.io/marketplace-resolution-pilot/). Start with **Open sample ticket**, choose **Shadow check**, then **Simulate decision**. Approve the proposed refund and inspect the recorded action and audit trail. The hosted version uses the same policy, SQLite transactions, and synthetic fixtures as the local pilot. Its database lives in memory in the current tab. Reset or refresh to start again. The hosted demo runs without a model API. To try a missing-delivery complaint, create a ticket for the first example order and enter “My order hasn’t arrived.” The shadow preview sends it to a specialist.
 
 ## Run the pilot
 
@@ -47,7 +47,9 @@ node pilot.mjs impact --out impact.json
 node pilot.mjs brief --out implementation-brief.html
 ```
 
-The **53 synthetic regression cases** test outputs against explicit expected routes and actions, including no-credit cases, wrong-owner requests, invalid windows, and unverified charges. The impact model uses the synthetic case mix and configurable handling times, rollout share, labor cost, platform cost, and upfront implementation cost. A projected labor-capacity gain becomes cash savings only if it reduces actual spending. See the [pilot measurement and rollout plan](docs/pilot-plan.md).
+Policy v1.0.1 adds missing-delivery language. Open refund proposals from an earlier policy version require a fresh review.
+
+The **56 synthetic regression cases** test outputs against explicit expected routes and actions, including no-credit cases, wrong-owner requests, invalid windows, and unverified charges. The impact model uses the synthetic case mix and configurable handling times, rollout share, labor cost, platform cost, and upfront implementation cost. A projected labor-capacity gain becomes cash savings only if it reduces actual spending. See the [pilot measurement and rollout plan](docs/pilot-plan.md).
 
 The default planner is deterministic and works completely offline. To compare model intent on explicitly requested shadow checks, set `OPENAI_API_KEY` and `PILOT_MODEL` and run `node pilot.mjs serve --seed --model-shadow`. It sends the ticket message with common contact patterns masked, without order or charge records. The model’s evidence must appear in the submitted text. The suggestion is advisory, and the local policy controls every write. Use fictional data for model comparison.
 

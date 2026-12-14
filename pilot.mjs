@@ -9,6 +9,7 @@ import { demoFixture } from './src/fixtures.mjs';
 import { evaluatePilot, projectImpact } from './src/evaluation.mjs';
 import { handoffHtml } from './src/handoff.mjs';
 import { shadowBatch, shadowCsv } from './src/shadow-batch.mjs';
+import { checkOutputPaths } from './src/paths.mjs';
 import { createModelShadow } from './src/model-shadow.mjs';
 
 const help = `Marketplace Resolution Pilot
@@ -47,6 +48,7 @@ async function main() {
     if (!values.file) throw new Error('Pass a JSONL file via --file.');
     const format = values.format ?? 'json';
     if (!['json', 'csv'].includes(format)) throw new Error('Choose json or csv.');
+    await checkOutputPaths([values.file], [values.out]);
     const result = shadowBatch(await readFile(values.file, 'utf8'));
     await write(format === 'csv' ? shadowCsv(result) : json(result), values.out);
     if (result.summary.mismatches) process.exitCode = 1;
@@ -59,6 +61,7 @@ async function main() {
     return;
   }
   if (command === 'impact') {
+    await checkOutputPaths([values.settings], [values.out]);
     const settings = values.settings ? JSON.parse(await readFile(values.settings, 'utf8')) : {};
     await write(json(projectImpact(evaluation, settings)), values.out);
     return;

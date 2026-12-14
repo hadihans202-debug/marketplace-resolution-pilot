@@ -10,6 +10,9 @@ test('browser SQLite preserves shadow, supervised refund, idempotency and owners
   const pilot = createPilot(wrapDatabase(new Database()), () => 'new-case');
   try {
     pilot.seed(demoFixture);
+    const summaries = pilot.summaries();
+    assert.equal(summaries.find(ticket => ticket.id === 'T-107').orderStatus, null);
+    assert.doesNotMatch(JSON.stringify(summaries), /CH-101B|\"audit\"/);
     const preview = pilot.process('T-101', { mode: 'shadow', version: 1 });
     assert.equal(preview.decision.disposition, 'review');
     assert.equal(pilot.detail('T-101').version, 1);

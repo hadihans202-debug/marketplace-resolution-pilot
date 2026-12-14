@@ -180,6 +180,13 @@ export function createPilot(db, randomUUID) {
     });
   }
 
+  function summaries() {
+    return all(`SELECT t.id,t.customerId,t.orderId,t.message,t.source,t.state,t.version,
+      CASE WHEN t.source = 'demo' AND json_extract(o.facts,'$.customerId') = t.customerId
+        THEN json_extract(o.facts,'$.status') END AS orderStatus
+      FROM tickets t LEFT JOIN orders o ON o.id = t.orderId ORDER BY t.rowid`);
+  }
+
   function metrics() {
     const totals = get(`SELECT COUNT(*) AS total,
       COUNT(*) FILTER (WHERE state='new') AS new,
@@ -199,6 +206,7 @@ export function createPilot(db, randomUUID) {
     intake: input => transaction(() => insert(input)),
     detail: id => transaction(() => read(id), false),
     list: () => transaction(() => all('SELECT id FROM tickets ORDER BY rowid').map(row => read(row.id)), false),
+    summaries,
     metrics: () => transaction(metrics, false),
     close: () => db.close()
   };

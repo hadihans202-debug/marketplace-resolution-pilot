@@ -61,11 +61,15 @@ export async function makeServer({ pilot, evaluation, impact, handoff, modelShad
 
   return createServer({ requestTimeout: 20000, headersTimeout: 10000 }, async (request, response) => {
     try {
-      const path = urlFor(request).pathname;
+      const url = urlFor(request);
+      const path = url.pathname;
       if (request.method === 'GET') {
         const asset = assets.get(path);
         if (asset) return send(response, 200, asset.body, asset.type);
-        if (path === '/api/tickets') return send(response, 200, { items: pilot.list() });
+        if (path === '/api/tickets') {
+          const items = url.searchParams.get('view') === 'summary' ? pilot.summaries() : pilot.list();
+          return send(response, 200, { items });
+        }
         if (path === '/api/metrics') return send(response, 200, pilot.metrics());
         if (path === '/api/evaluation') return send(response, 200, evaluation);
         if (path === '/api/handoff') {
