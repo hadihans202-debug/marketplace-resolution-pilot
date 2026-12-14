@@ -6,6 +6,10 @@ An end-to-end support automation pilot for Fieldnote, a fictional laundry pickup
 
 ![Fieldnote operator console](docs/console.png)
 
+## Try the hosted demo
+
+[Open the browser demo](https://hadihans202-debug.github.io/marketplace-resolution-pilot/). Start with **Open sample ticket**, choose **Shadow check**, then **Simulate decision**. Approve the proposed refund and inspect the recorded action and audit trail. The hosted version uses the same policy, SQLite transactions, and synthetic fixtures as the local pilot. Its database lives in memory in the current tab. Reset or refresh to start again. The hosted demo runs without a model API.
+
 ## Run the pilot
 
 Use Node.js 24 or later. There are no application dependencies.
@@ -74,3 +78,8 @@ node pilot.mjs shadow --file examples/shadow-cases.jsonl --format csv --out shad
 Copy the sample and put one synthetic `{order, ticket, expect}` record on each line. The order may be `null` to test missing ownership. Ticket IDs must be unique within the batch. Use `expect` for labeled rows (`auto`, `review` or `escalate`) and omit it on unlabeled rows. The manifest reports dispositions, policy rules, proposed actions and label mismatches. Reports omit ticket messages, customer IDs, order IDs, charge IDs and response drafts. Ticket IDs are included for matching results back to your fixtures, so use synthetic identifiers.
 
 The command calls the same deterministic policy used by the console. It performs no writes to the pilot database, makes no network requests and requires no API key. Exit code 1 flags a mismatch on a labeled row, and 2 flags malformed input. The sample checks an eligible status read, a duplicate charge routed to review and a missing order routed to escalation.
+
+
+## Build the browser demo
+
+With Node.js 24 or later, run `npm ci --prefix web-demo --ignore-scripts`, `node --test web-demo/check-browser-db.mjs`, and `node web-demo/build.mjs`. Serve the generated `site/` directory over HTTP for local testing. The GitHub Pages workflow runs the tests and deploys that same directory. It hosts the SQLite WebAssembly assets alongside the UI.

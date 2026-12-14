@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fieldnote · Marketplace Resolution Pilot</title>
-<link rel="stylesheet" href="/pilot.css">
-<script type="module" src="/pilot.mjs"></script>
+<link rel="stylesheet" href="./pilot.css">
+<script type="module" src="./pilot.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +15,7 @@
 <nav aria-label="Pilot">
 <a href="#queue">Queue</a><a href="#evaluation">Evaluation</a><a href="#impact">Impact</a>
 </nav>
-<a href="/api/handoff" class="handoff">Case study <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a>
+<a href="./api/handoff" id="brief" class="handoff">Case study <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a>
 </div>
 </header>
 <main class="wrap" id="main" tabindex="-1">
@@ -23,6 +23,10 @@
 <div><div class="eyebrow">Marketplace resolution pilot</div><h1>Support queue</h1></div>
 <div class="controls"><span class="sandbox">Synthetic data</span><button id="new" class="primary">＋ New ticket</button></div>
 </div>
+<section id="reviewer-demo" class="panel demo-guide" aria-label="Browser demo" hidden>
+<div><strong>Try the duplicate-charge case</strong><p>Preview the decision, simulate it, then approve the refund and inspect the audit trail. Each tab has its own synthetic data.</p></div>
+<div class="inline"><button type="button" id="sample-ticket">Open sample ticket</button><button type="button" id="reset-demo">Reset demo</button></div>
+</section>
 <div role="status" id="notice"></div>
 <div id="view">Loading tickets…</div>
 </main>

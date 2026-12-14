@@ -5,6 +5,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/pilot.css', ['pilot.css', 'text/css']],
   ['/pilot.mjs', ['pilot.mjs', 'text/javascript']],
+  ['/transport.mjs', ['transport.mjs', 'text/javascript']],
 ]);
 const headers = {
   'cache-control': 'no-store',

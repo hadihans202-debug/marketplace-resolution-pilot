@@ -1,3 +1,5 @@
+import { api, browserDemo } from './transport.mjs';
+
 const $ = selector => document.querySelector(selector);
 const view = $('#view');
 const h = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -14,15 +16,6 @@ const stats = fields => '<div class="stats">' + fields.map(([name,value,accent])
   `<div class="stat ${accent ? 'accent':''}"><span>${name}</span><strong>${value}</strong></div>`).join('') + '</div>';
 const facts = rows => '<dl>' + rows.map(([name,value]) =>
   `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('') + '</dl>';
-
-async function api(path, data) {
-  const response = await fetch('/api/' + path, data === undefined ? {} : {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
-  });
-  const body = await response.json();
-  if (!response.ok) throw Object.assign(new Error(body.error),{status:response.status});
-  return body;
-}
 
 function notify(message='', bad=false) {
   $('#notice').classList.toggle('bad',bad);
@@ -97,11 +90,11 @@ function decisionPanel(t) {
       ${t.state === 'pending_review' ? reviewForm() : ''}
       <div class="section"><h3>${t.approval?'Original draft':'Reply draft'} · unsent</h3><div class="draft">${h(d.draft)}</div></div>`
       : `<h3>Policy check</h3><h2>Preview the next step</h2>
-        <p>Run a shadow check to see the proposed action, the rule behind it and a reply draft. The ticket stays unchanged. If model shadowing is enabled, the message goes to OpenAI for a second opinion.</p>`}
+        <p>Run a shadow check to see the proposed action, the rule behind it and a reply draft. The ticket stays unchanged. ${browserDemo ? '' : 'If model shadowing is enabled, the message goes to OpenAI for a second opinion.'}</p>`}
     ${t.state === 'new' ? `<div class="actions">
       <button data-mode="shadow" class="${t.shadow?'':'primary'}">Shadow check</button>
-      <button data-mode="live" class="${t.shadow?'primary':''}">Run live</button></div>
-      <div class="hint">Run live saves the result locally. Refunds require approval. No replies are sent and all payments are simulated.</div>` : ''}
+      <button data-mode="live" class="${t.shadow?'primary':''}">${browserDemo ? 'Simulate decision' : 'Run live'}</button></div>
+      <div class="hint">${browserDemo ? 'Changes stay in this tab. ' : 'Run live saves the result locally. '}Refunds require approval. All payments are simulated.</div>` : ''}
     </section>`;
 }
 
@@ -109,7 +102,7 @@ function renderDetail(t) {
   $('#detail').innerHTML = !t ? '<div class="panel pad">Select a ticket or change your filters.</div>' : `
     <section class="panel">
       <div class="row"><div class="inline"><h2>Ticket ${h(t.id)}</h2>${badge(t.state)}</div>
-        <a href="/api/tickets/${encodeURIComponent(t.id)}/export">Export JSON ↓</a></div>
+        ${browserDemo ? '<button type="button" id="export-evidence">Export JSON ↓</button>' : `<a href="./api/tickets/${encodeURIComponent(t.id)}/export">Export JSON ↓</a>`}</div>
       <blockquote>${h(t.message)}</blockquote>
       <small>Customer ${h(t.customerId)} · Order ${h(t.orderId)} · ${title(t.source)} · Version ${h(t.version)}</small>
     </section>
@@ -262,7 +255,7 @@ async function changeTicket(operation,data) {
       if (filter && filter !== result.state) filter = '';
       await load();
       if (page === 'queue' && active()?.version === result.version)
-        notify(result.id + ' · ' + states[result.state] + '. Saved locally.');
+        notify(result.id + ' · ' + states[result.state] + (browserDemo ? '. Saved in this tab.' : '. Saved locally.'));
     }
   } catch (e) {
     if (request !== generation) return;
@@ -283,6 +276,9 @@ view.onclick = event => {
     for (const b of document.querySelectorAll('.ticket')) b.setAttribute('aria-pressed',String(b === button));
     renderDetail(active());
     if ($("#detail").getBoundingClientRect().top < 0) $("#detail").scrollIntoView();
+  }
+  if (button.id === 'export-evidence') {
+    browserDemo.downloadEvidence(selected).catch(error => notify(error.message, true));
   }
   if (button.dataset.mode) changeTicket('process',{mode:button.dataset.mode});
 };
@@ -329,5 +325,31 @@ create.onsubmit = async event => {
   } catch (e) { $('#createError').textContent = e.message; }
   finally { submit.disabled = false; }
 };
+if (browserDemo) {
+  $('#brief').href = './case-study.html';
+  $('#reviewer-demo').hidden = false;
+  const openSample = () => {
+    selected = 'T-101';
+    search = filter = '';
+    if (page === 'queue') return load();
+    location.hash = '#queue';
+  };
+  $('#sample-ticket').onclick = openSample;
+  $('#reset-demo').onclick = async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    view.inert = true;
+    try {
+      await browserDemo.reset();
+      scenario = undefined;
+      await openSample();
+    } catch (error) {
+      notify(error.message, true);
+    } finally {
+      view.inert = false;
+      button.disabled = false;
+    }
+  };
+}
 window.addEventListener('hashchange',load);
 load();

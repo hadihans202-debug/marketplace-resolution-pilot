@@ -129,3 +129,7 @@ tr:last-child td {border:0}
  .pair {gap:10px}
  .controls {width:100%;justify-content:space-between}
 }
+
+
+.demo-guide { display:flex; justify-content:space-between; align-items:center; gap:10px 20px; flex-wrap:wrap; padding:12px 16px; margin-bottom:14px }
+.demo-guide p { margin:2px 0 0; font-size:13px }
