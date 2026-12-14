@@ -1,0 +1,13 @@
+{
+  "name": "marketplace-resolution-pilot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "start": "node pilot.mjs serve",
+    "demo": "node pilot.mjs serve --seed",
+    "test": "node --test",
+    "evaluate": "node pilot.mjs evaluate"
+  }
+}

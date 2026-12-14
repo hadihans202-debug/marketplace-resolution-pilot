@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote · Marketplace Resolution Pilot</title>
+<link rel="stylesheet" href="/pilot.css">
+<script type="module" src="/pilot.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="wrap bar">
+<a href="#queue" class="brand"><svg viewBox="0 0 38 38" width="34" height="34" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#b0efd2"/><path d="M10 28V10h20l-5 5H15v4h10l-5 5h-5v4z" fill="#10372e"/></svg>Fieldnote</a>
+<nav aria-label="Pilot">
+<a href="#queue">Queue</a><a href="#evaluation">Evaluation</a><a href="#impact">Impact</a>
+</nav>
+<a href="/api/handoff" class="handoff">Case study <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg></a>
+</div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<div class="headline">
+<div><div class="eyebrow">Marketplace resolution pilot</div><h1>Support queue</h1></div>
+<div class="controls"><span class="sandbox">Synthetic data</span><button id="new" class="primary">＋ New ticket</button></div>
+</div>
+<div role="status" id="notice"></div>
+<div id="view">Loading tickets…</div>
+</main>
+<dialog aria-labelledby="dialogTitle">
+<form id="create">
+<div class="row"><h2 id="dialogTitle">New ticket</h2><button type="button" class="icon" aria-label="Close" id="close">×</button></div>
+<p>Use synthetic information only. Keep real customer details out of this demo.</p>
+<label>Example order<select id="examples"></select></label>
+<div class="pair">
+<label>Customer ID<input name="customerId" required maxlength="100"></label>
+<label>Order ID<input name="orderId" required maxlength="100"></label>
+</div>
+<label>Customer message<textarea name="message" required maxlength="2000" rows="4"></textarea></label>
+<div id="createError" role="alert"></div>
+<button class="primary">Create ticket</button>
+</form>
+</dialog>
+</body>
+</html>

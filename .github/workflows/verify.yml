@@ -1,0 +1,28 @@
+name: Verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test
+      - run: node pilot.mjs evaluate --out evaluation.json
+      - run: node pilot.mjs impact --out impact.json
+      - run: node pilot.mjs brief --out pilot-brief.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pilot-evidence-node-${{ matrix.node }}
+          path: |
+            evaluation.json
+            impact.json
+            pilot-brief.html
